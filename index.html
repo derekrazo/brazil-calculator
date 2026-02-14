@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ministry of Information — Rewatch Authorization Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --manila: #f5f0e0;
+            --ink: #1a1a2e;
+            --brass: #c0a050;
+            --brass-dark: #8a7a5a;
+            --rust: #8b4513;
+            --pipe-metal: #5a5a6a;
+            --red-stamp: #cc3333;
+            --grime: #2a2a3e;
+            --paper-shadow: rgba(0,0,0,0.4);
+        }
+
+        body {
+            background: var(--ink);
+            color: #e0e0e0;
+            font-family: 'Courier Prime', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Duct grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(90,90,106,0.06) 80px, rgba(90,90,106,0.06) 82px),
+                repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(90,90,106,0.06) 80px, rgba(90,90,106,0.06) 82px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Pipes */
+        .pipe {
+            position: fixed;
+            background: linear-gradient(90deg, #3a3a4a, #6a6a7a, #3a3a4a);
+            z-index: 2;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 0 15px rgba(0,0,0,0.3);
+        }
+        .pipe-left { left: 0; top: 0; bottom: 0; width: 35px; }
+        .pipe-right { right: 0; top: 0; bottom: 0; width: 35px; }
+
+        .pipe::after {
+            content: '';
+            position: absolute;
+            left: 4px; right: 4px; top: 0; bottom: 0;
+            background: repeating-linear-gradient(180deg, transparent, transparent 100px, #4a4a5a 100px, #4a4a5a 108px, transparent 108px, transparent 112px);
+        }
+
+        /* Horizontal pipe connectors */
+        .pipe-h {
+            position: absolute;
+            height: 20px;
+            background: linear-gradient(180deg, #3a3a4a, #6a6a7a, #3a3a4a);
+            z-index: 1;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+        }
+        .pipe-h-top { top: 80px; left: 35px; right: 35px; }
+
+        /* Rivets on pipes */
+        .rivet {
+            position: fixed;
+            width: 8px; height: 8px;
+            background: radial-gradient(circle at 30% 30%, #888, #444);
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .ministry-seal {
+            width: 90px; height: 90px;
+            margin: 0 auto 15px;
+            border: 3px solid var(--brass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8em;
+            background: radial-gradient(circle, var(--grime), var(--ink));
+            box-shadow: 0 0 20px rgba(192,160,80,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .ministry-seal::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid var(--brass-dark);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-family: 'Special Elite', cursive;
+            font-size: 2.5em;
+            color: var(--brass);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 3px;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .header .dept {
+            font-size: 0.85em;
+            color: #666;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 0.95em;
+            color: #777;
+            margin-top: 12px;
+            font-style: italic;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Form 27B/6 */
+        .form-27b {
+            background: var(--manila);
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(0,0,0,0.03) 28px, rgba(0,0,0,0.03) 29px);
+            color: #333;
+            border: 3px solid var(--brass-dark);
+            padding: 30px 30px 25px;
+            margin: 25px 0;
+            position: relative;
+            box-shadow: 5px 5px 15px var(--paper-shadow), -1px -1px 3px rgba(255,255,255,0.1);
+            transform: rotate(-0.4deg);
+        }
+
+        .form-27b::before {
+            content: 'FORM 27B/6 — MOVIE REWATCH AUTHORIZATION REQUEST';
+            position: absolute;
+            top: -13px;
+            left: 20px;
+            background: var(--brass);
+            color: var(--ink);
+            padding: 2px 14px;
+            font-size: 0.7em;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .form-27b .coffee-stain {
+            position: absolute;
+            bottom: 15px;
+            right: 40px;
+            width: 70px; height: 70px;
+            border: 3px solid rgba(139,90,43,0.15);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139,90,43,0.05), transparent 70%);
+        }
+
+        .form-27b .stamp {
+            position: absolute;
+            top: 12px;
+            right: 20px;
+            color: var(--red-stamp);
+            font-size: 1.8em;
+            font-weight: bold;
+            transform: rotate(15deg);
+            border: 4px solid var(--red-stamp);
+            padding: 4px 14px;
+            opacity: 0.85;
+            font-family: 'Special Elite', cursive;
+            text-shadow: 1px 1px 0 rgba(204,51,51,0.3);
+        }
+
+        .form-row {
+            margin: 10px 0;
+            font-size: 0.9em;
+            display: flex;
+            gap: 6px;
+            align-items: baseline;
+        }
+
+        .form-row label {
+            font-weight: bold;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .form-row .value {
+            border-bottom: 1px solid #aaa;
+            padding: 1px 5px;
+            font-family: 'Special Elite', cursive;
+            color: #222;
+            flex: 1;
+        }
+
+        /* Ticker */
+        .ticker {
+            background: var(--brass);
+            color: var(--ink);
+            padding: 8px;
+            overflow: hidden;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin: 25px 0;
+            border-top: 2px solid var(--brass-dark);
+            border-bottom: 2px solid var(--brass-dark);
+        }
+
+        .ticker-inner {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker-scroll 35s linear infinite;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Timer */
+        .timer-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 25px;
+            background: rgba(0,0,0,0.35);
+            border: 2px solid var(--brass-dark);
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .timer-section::before {
+            content: 'ELAPSED TIME — DO NOT TAMPER';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink);
+            padding: 0 12px;
+            font-size: 0.65em;
+            color: var(--brass);
+            letter-spacing: 2px;
+        }
+
+        .timer-section h2 {
+            font-family: 'Special Elite', cursive;
+            color: var(--brass);
+            font-size: 1.2em;
+            margin-bottom: 18px;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .timer-unit {
+            background: #080815;
+            border: 2px solid var(--brass-dark);
+            padding: 12px 8px;
+            position: relative;
+        }
+
+        .timer-unit::before {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px; right: 2px;
+            height: 40%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+        }
+
+        .timer-unit .number {
+            font-size: 2.6em;
+            font-weight: bold;
+            color: #ff4444;
+            font-family: 'Courier Prime', monospace;
+            line-height: 1;
+            text-shadow: 0 0 8px rgba(255,68,68,0.4);
+        }
+
+        .timer-unit .label {
+            font-size: 0.7em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        /* Matchup */
+        .matchup {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 35px 0;
+        }
+
+        .character-card {
+            background: rgba(0,0,0,0.35);
+            border: 1px solid var(--brass-dark);
+            padding: 22px;
+            text-align: center;
+        }
+
+        .character-card .avatar {
+            font-size: 3.5em;
+            margin-bottom: 8px;
+        }
+
+        .character-card .name {
+            font-family: 'Special Elite', cursive;
+            font-size: 1.2em;
+            color: var(--brass);
+            margin-bottom: 6px;
+        }
+
+        .character-card .mood {
+            font-size: 0.85em;
+            color: #888;
+            font-style: italic;
+        }
+
+        .character-card .quote {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(192,160,80,0.07);
+            border-left: 3px solid var(--brass-dark);
+            font-size: 0.8em;
+            color: #bbb;
+            text-align: left;
+        }
+
+        .vs-badge {
+            font-family: 'Special Elite', cursive;
+            font-size: 1.8em;
+            color: #ff4444;
+            text-shadow: 0 0 10px rgba(255,68,68,0.4);
+        }
+
+        /* ===== APPLICATION SECTION ===== */
+        .application-section {
+            margin-top: 50px;
+            border-top: 3px solid var(--brass-dark);
+            padding-top: 40px;
+        }
+
+        .application-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .application-header h2 {
+            font-family: 'Special Elite', cursive;
+            font-size: 2em;
+            color: var(--brass);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .application-header p {
+            color: #777;
+            font-size: 0.9em;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin: 25px 0 35px;
+            position: relative;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0; right: 0;
+            height: 3px;
+            background: #333;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .progress-step .step-dot {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: #222;
+            border: 2px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            color: #666;
+            transition: all 0.4s;
+        }
+
+        .progress-step.active .step-dot {
+            background: var(--brass);
+            border-color: var(--brass);
+            color: var(--ink);
+            font-weight: bold;
+            box-shadow: 0 0 12px rgba(192,160,80,0.4);
+        }
+
+        .progress-step.done .step-dot {
+            background: #2a5a2a;
+            border-color: #4a8a4a;
+            color: #8f8;
+        }
+
+        .progress-step .step-label {
+            margin-top: 6px;
+            font-size: 0.6em;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            max-width: 80px;
+        }
+
+        .progress-step.active .step-label {
+            color: var(--brass);
+        }
+
+        /* Step panels */
+        .step-panel {
+            display: none;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--brass-dark);
+            padding: 30px;
+            position: relative;
+            min-height: 300px;
+        }
+
+        .step-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-panel h3 {
+            font-family: 'Special Elite', cursive;
+            color: var(--brass);
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .step-panel .step-subtitle {
+            color: #666;
+            font-size: 0.8em;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .step-panel .form-notice {
+            background: rgba(192,160,80,0.08);
+            border: 1px dashed var(--brass-dark);
+            padding: 10px 14px;
+            margin-bottom: 20px;
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        /* Terrible form elements */
+
+        /* CAPTCHA grid */
+        .captcha-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 330px;
+            margin: 15px auto;
+        }
+
+        .captcha-cell {
+            aspect-ratio: 1;
+            background: #111;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+        }
+
+        .captcha-cell:hover {
+            border-color: var(--brass);
+        }
+
+        .captcha-cell.selected {
+            border-color: var(--brass);
+            background: rgba(192,160,80,0.15);
+            box-shadow: 0 0 8px rgba(192,160,80,0.3);
+        }
+
+        .captcha-cell.wrong {
+            border-color: var(--red-stamp);
+            animation: wrongShake 0.4s;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Absurd dropdown */
+        .awful-select {
+            width: 100%;
+            padding: 10px;
+            background: #111;
+            color: #ddd;
+            border: 2px solid #444;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.85em;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .awful-select:focus {
+            border-color: var(--brass);
+            outline: none;
+        }
+
+        /* Terrible slider */
+        .awful-slider-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .awful-slider-container input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .awful-slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: var(--brass);
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(192,160,80,0.5);
+        }
+
+        .slider-value {
+            text-align: center;
+            margin-top: 8px;
+            font-family: 'Special Elite', cursive;
+            color: var(--brass);
+            font-size: 1.1em;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65em;
+            color: #555;
+            margin-top: 2px;
+        }
+
+        /* Terms and conditions */
+        .terms-box {
+            width: 100%;
+            height: 120px;
+            background: var(--manila);
+            color: #333;
+            border: 2px solid var(--brass-dark);
+            padding: 12px;
+            font-size: 0.7em;
+            overflow-y: scroll;
+            line-height: 1.5;
+            font-family: 'Courier Prime', monospace;
+            margin: 12px 0;
+            resize: none;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.85em;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            margin-top: 3px;
+            accent-color: var(--brass);
+            cursor: pointer;
+        }
+
+        /* Evading submit button */
+        .submit-zone {
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .btn-submit-final {
+            padding: 16px 40px;
+            background: var(--brass);
+            color: var(--ink);
+            border: none;
+            font-family: 'Special Elite', cursive;
+            font-size: 1.3em;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: transform 0.15s, box-shadow 0.15s;
+            position: relative;
+            z-index: 5;
+        }
+
+        .btn-submit-final:hover {
+            box-shadow: 0 0 15px rgba(192,160,80,0.4);
+        }
+
+        .btn-submit-final.evading {
+            position: absolute;
+            transition: all 0.2s ease-out;
+        }
+
+        /* Confirmation/cancel swap */
+        .confirm-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-form {
+            padding: 10px 25px;
+            border: 2px solid;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        .btn-proceed {
+            border-color: var(--brass);
+            color: var(--brass);
+        }
+
+        .btn-proceed:hover {
+            background: var(--brass);
+            color: var(--ink);
+        }
+
+        .btn-cancel {
+            border-color: #555;
+            color: #777;
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--red-stamp);
+            color: var(--red-stamp);
+        }
+
+        .btn-disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Loading bar */
+        .loading-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .loading-bar-track {
+            height: 25px;
+            background: #111;
+            border: 2px solid #444;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brass-dark), var(--brass), var(--brass-dark));
+            width: 0%;
+            transition: width 0.3s;
+            position: relative;
+        }
+
+        .loading-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 8px,
+                rgba(0,0,0,0.15) 8px,
+                rgba(0,0,0,0.15) 16px
+            );
+            animation: barberpole 1s linear infinite;
+        }
+
+        @keyframes barberpole {
+            0% { background-position: 0 0; }
+            100% { background-position: 22.6px 0; }
+        }
+
+        .loading-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Denial page */
+        .denial-result {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .denial-result .big-stamp {
+            font-family: 'Special Elite', cursive;
+            font-size: 4em;
+            color: var(--red-stamp);
+            border: 6px solid var(--red-stamp);
+            display: inline-block;
+            padding: 10px 30px;
+            transform: rotate(-8deg);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0 rgba(204,51,51,0.3);
+            animation: stampSlam 0.4s ease-out;
+        }
+
+        @keyframes stampSlam {
+            0% { transform: rotate(-8deg) scale(3); opacity: 0; }
+            60% { transform: rotate(-8deg) scale(0.9); }
+            100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+        }
+
+        .denial-result p {
+            color: #888;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .denial-result .ref-number {
+            color: var(--brass);
+            font-family: 'Special Elite', cursive;
+            margin-top: 20px;
+        }
+
+        .try-again-btn {
+            margin-top: 25px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid var(--brass-dark);
+            color: var(--brass);
+            font-family: 'Special Elite', cursive;
+            font-size: 1em;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .try-again-btn:hover {
+            background: rgba(192,160,80,0.1);
+        }
+
+        /* Error popup */
+        .error-popup {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--manila);
+            color: #333;
+            border: 3px solid var(--brass-dark);
+            padding: 25px 30px;
+            z-index: 100;
+            max-width: 400px;
+            box-shadow: 0 0 60px rgba(0,0,0,0.7);
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .error-popup h4 {
+            font-family: 'Special Elite', cursive;
+            color: var(--red-stamp);
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .error-popup .close-popup {
+            margin-top: 15px;
+            padding: 6px 20px;
+            background: var(--brass);
+            border: none;
+            color: var(--ink);
+            font-family: 'Courier Prime', monospace;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 99;
+        }
+
+        /* Fine print */
+        .fine-print {
+            margin-top: 50px;
+            font-size: 0.65em;
+            color: #444;
+            text-align: center;
+            line-height: 1.6;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        /* Floating decorations */
+        .floating {
+            position: fixed;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatAround 20s ease-in-out infinite;
+        }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(5deg); }
+            66% { transform: translateY(10px) rotate(-3deg); }
+        }
+
+        /* Invisible / trick elements */
+        .invisible-text {
+            color: transparent;
+            user-select: all;
+        }
+
+        .upside-down {
+            transform: rotate(180deg);
+            display: inline-block;
+        }
+
+        @media (max-width: 650px) {
+            .timer-grid { grid-template-columns: repeat(2, 1fr); }
+            .matchup { grid-template-columns: 1fr; }
+            .vs-badge { padding: 5px 0; }
+            .header h1 { font-size: 1.7em; }
+            .pipe-left, .pipe-right { width: 15px; }
+            .pipe-h { display: none; }
+            .captcha-grid { max-width: 260px; }
+            .progress-step .step-label { font-size: 0.5em; max-width: 55px; }
+            .denial-result .big-stamp { font-size: 2.5em; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Pipes -->
+<div class="pipe pipe-left"></div>
+<div class="pipe pipe-right"></div>
+<div class="pipe-h pipe-h-top"></div>
+
+<!-- Rivets -->
+<div class="rivet" style="left:14px; top:50px;"></div>
+<div class="rivet" style="left:14px; top:200px;"></div>
+<div class="rivet" style="left:14px; top:400px;"></div>
+<div class="rivet" style="right:14px; top:120px;"></div>
+<div class="rivet" style="right:14px; top:320px;"></div>
+<div class="rivet" style="right:14px; top:550px;"></div>
+
+<!-- Floating stuff -->
+<div class="floating" style="top:8%;left:8%;font-size:2.5em;">🔧</div>
+<div class="floating" style="top:25%;right:10%;font-size:2em;animation-delay:-7s;">📋</div>
+<div class="floating" style="top:55%;left:6%;font-size:2.2em;animation-delay:-12s;">⚙️</div>
+<div class="floating" style="top:75%;right:8%;font-size:1.8em;animation-delay:-4s;">🗃️</div>
+<div class="floating" style="top:90%;left:12%;font-size:2em;animation-delay:-9s;">🪠</div>
+
+<!-- Error Popup -->
+<div class="overlay" id="overlay"></div>
+<div class="error-popup" id="errorPopup">
+    <h4>SYSTEM ERROR 27B/6</h4>
+    <p id="errorMsg">An error has occurred.</p>
+    <button class="close-popup" onclick="closePopup()">ACKNOWLEDGE FAULT</button>
+</div>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="ministry-seal">⚙️</div>
+        <h1>Ministry of Information</h1>
+        <div class="dept">Retrieval Division — Entertainment Rewatch Bureau</div>
+        <div class="subtitle">Authorized portal for the processing of group movie rewatch requests. All applications are subject to bureaucratic review, interdepartmental approval, and the collective emotional wellbeing of Derek, Chelsea, and Robbie.</div>
+    </div>
+
+    <!-- Form 27B/6 -->
+    <div class="form-27b">
+        <div class="stamp">DENIED</div>
+        <div class="coffee-stain"></div>
+        <div class="form-row">
+            <label>Applicant:</label>
+            <span class="value">Jessy (a.k.a. "Duct Enthusiast")</span>
+        </div>
+        <div class="form-row">
+            <label>Request:</label>
+            <span class="value">Mandatory group rewatch of "Brazil" (1985, dir. Terry Gilliam, 142 min)</span>
+        </div>
+        <div class="form-row">
+            <label>Last Known Screening:</label>
+            <span class="value">November 1, 2015 — a date that lives in infamy</span>
+        </div>
+        <div class="form-row">
+            <label>Supporters:</label>
+            <span class="value">1 (one). Jessy. Just Jessy.</span>
+        </div>
+        <div class="form-row">
+            <label>Detractors:</label>
+            <span class="value">Derek, Chelsea, and Robbie (unanimous opposition)</span>
+        </div>
+        <div class="form-row">
+            <label>Request #:</label>
+            <span class="value">Most recent (of many)</span>
+        </div>
+        <div class="form-row">
+            <label>Status:</label>
+            <span class="value" style="color: var(--red-stamp); font-weight: bold;">APPLICATION REQUIRED — SEE BELOW</span>
+        </div>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker">
+        <div class="ticker-inner">
+            ⚠️ NOTICE: ALL REWATCH REQUESTS MUST BE FILED IN TRIPLICATE &nbsp;•&nbsp; JESSY'S 47-SLIDE POWERPOINT "WHY BRAZIL IS ACTUALLY GOOD" REMAINS UNOPENED &nbsp;•&nbsp; THE MINISTRY REMINDS YOU: DUCTS ARE NOT A METAPHOR FOR FRIENDSHIP &nbsp;•&nbsp; FORM 27B/6 MUST BE COMPLETED BEFORE ANY SCREENING CAN BE AUTHORIZED &nbsp;•&nbsp; CURRENT WAIT TIME: ∞ &nbsp;•&nbsp; "WE'RE ALL IN IT TOGETHER" — NO WE'RE NOT, JESSY &nbsp;•&nbsp;
+        </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-section">
+        <h2>Time Elapsed Since Last Watch Incident</h2>
+        <div class="timer-grid">
+            <div class="timer-unit">
+                <div class="number" id="years">0</div>
+                <div class="label">Years</div>
+            </div>
+            <div class="timer-unit">
+                <div class="number" id="days">0</div>
+                <div class="label">Days</div>
+            </div>
+            <div class="timer-unit">
+                <div class="number" id="hours">0</div>
+                <div class="label">Hours</div>
+            </div>
+            <div class="timer-unit">
+                <div class="number" id="seconds">0</div>
+                <div class="label">Seconds</div>
+            </div>
+        </div>
+        <p style="margin-top: 15px; color: #555; font-size: 0.8em;">
+            Every second displayed represents one additional second of freedom from Terry Gilliam's "vision."
+        </p>
+    </div>
+
+    <!-- Matchup -->
+    <div class="matchup">
+        <div class="character-card">
+            <div class="avatar">🤩</div>
+            <div class="name">Jessy</div>
+            <div class="mood">Euphoric. Evangelical. Unrelenting.</div>
+            <div class="quote">"You guys just didn't GET it. The ducts are a METAPHOR. Sam Lowry is ALL of us. I have the Director's Cut AND the European cut. Let's do a double feature."</div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="character-card">
+            <div class="avatar">😐</div>
+            <div class="name">Everyone Else</div>
+            <div class="mood">Traumatized. Exhausted. Resolute.</div>
+            <div class="quote">"Jessy, it's been a decade. We'll watch literally anything else. We'll sit through the Bee Movie. Twice. Back to back. Director's commentary on. Just not Brazil."</div>
+        </div>
+    </div>
+
+    <!-- ============= APPLICATION SECTION ============= -->
+    <div class="application-section">
+        <div class="application-header">
+            <h2>⚙️ File a Rewatch Application ⚙️</h2>
+            <p>Think you can get through the Ministry's approval process? Good luck. You'll need it.</p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="progress-container">
+            <div class="progress-steps" id="progressSteps">
+                <div class="progress-step active" data-step="1">
+                    <div class="step-dot">1</div>
+                    <div class="step-label">Security Check</div>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-dot">2</div>
+                    <div class="step-label">Justification</div>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-dot">3</div>
+                    <div class="step-label">Commitment</div>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-dot">4</div>
+                    <div class="step-label">Terms</div>
+                </div>
+                <div class="progress-step" data-step="5">
+                    <div class="step-dot">5</div>
+                    <div class="step-label">Submit</div>
+                </div>
+                <div class="progress-step" data-step="6">
+                    <div class="step-dot">6</div>
+                    <div class="step-label">Processing</div>
+                </div>
+                <div class="progress-step" data-step="7">
+                    <div class="step-dot">7</div>
+                    <div class="step-label">Decision</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 1: CAPTCHA — Select all squares containing DUCTS -->
+        <div class="step-panel active" id="step1">
+            <h3>Step 1: Security Verification</h3>
+            <div class="step-subtitle">Ministry Anti-Robot Protocol (M.A.R.P.) v27.6</div>
+            <div class="form-notice">
+                ⚠️ To prove you are a real person (and not an unauthorized duct), please select all squares that contain <strong>DUCTS</strong>. Not pipes. DUCTS. They are different and if you don't know the difference, your application will be flagged.
+            </div>
+            <div class="captcha-grid" id="captchaGrid"></div>
+            <p id="captchaError" style="color: var(--red-stamp); text-align: center; margin-top: 10px; font-size: 0.85em; min-height: 1.2em;"></p>
+            <p id="captchaAttempts" style="color: #555; text-align: center; font-size: 0.75em; margin-top: 5px;"></p>
+            <div class="confirm-buttons">
+                <button class="btn-form btn-proceed" onclick="verifyCaptcha()">VERIFY IDENTITY</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Reason dropdown (absurd) -->
+        <div class="step-panel" id="step2">
+            <h3>Step 2: Justification for Rewatch</h3>
+            <div class="step-subtitle">Ministry Regulation 47-C: All requests must include a valid reason</div>
+            <div class="form-notice">
+                Please select the reason that best describes why you believe the group should be subjected to Brazil again. Choose carefully — this will go on your permanent record.
+            </div>
+
+            <label style="font-size:0.75em; color:#888; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;">Primary Justification:</label>
+            <select class="awful-select" id="reasonSelect">
+                <option value="">— SELECT A REASON (REQUIRED) —</option>
+                <option value="1">I genuinely believe my friends will like it this time</option>
+                <option value="2">It's been 10 years, that's basically a statute of limitations</option>
+                <option value="3">I need to prove a point about the duct metaphor</option>
+                <option value="4">I lost a bet</option>
+                <option value="5">Stockholm syndrome (mine, toward the film)</option>
+                <option value="6">Mercury is in retrograde and this feels right</option>
+                <option value="7">I recently acquired the Criterion Collection edition</option>
+                <option value="8">My therapist said to "confront what I love"</option>
+                <option value="9">I simply cannot be stopped</option>
+                <option value="other">Other (will require Form 27B/6-ADDENDUM-J, 14 pages)</option>
+            </select>
+
+            <label style="font-size:0.75em; color:#888; text-transform:uppercase; letter-spacing:1px; display:block; margin: 20px 0 6px;">Secondary Justification (mandatory):</label>
+            <select class="awful-select" id="reasonSelect2">
+                <option value="">— THIS IS ALSO REQUIRED —</option>
+                <option value="1">It's what Sam Lowry would have wanted</option>
+                <option value="2">Terry Gilliam personally appeared to me in a dream</option>
+                <option value="3">The ducts in my apartment remind me of it daily</option>
+                <option value="4">I have nowhere else to channel this energy</option>
+                <option value="5">My Letterboxd followers are counting on me</option>
+            </select>
+
+            <div class="confirm-buttons">
+                <button class="btn-form btn-cancel" onclick="goToStep(1)">BACK</button>
+                <button class="btn-form btn-proceed" onclick="validateStep2()">CONTINUE</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: Enthusiasm slider + terrible input -->
+        <div class="step-panel" id="step3">
+            <h3>Step 3: Commitment Assessment</h3>
+            <div class="step-subtitle">Gauging applicant sincerity (Form 27B/6-S)</div>
+
+            <div class="form-notice">
+                Use the precision slider below to indicate your enthusiasm level. The Ministry requires a reading between 7.00 and 7.01 to proceed. Good luck.
+            </div>
+
+            <label style="font-size:0.75em; color:#888; text-transform:uppercase; letter-spacing:1px;">Enthusiasm Level (0.00 — 10.00):</label>
+            <div class="awful-slider-container">
+                <input type="range" min="0" max="1000" value="500" id="enthusiasmSlider" oninput="updateSlider()">
+                <div class="slider-value" id="sliderValue">5.00</div>
+                <div class="slider-labels">
+                    <span>"It was fine I guess"</span>
+                    <span>"A perfectly acceptable film"</span>
+                    <span>"I AM SAM LOWRY"</span>
+                </div>
+            </div>
+
+            <p id="sliderHint" style="text-align:center; color:#555; font-size:0.8em; margin-top:15px; min-height:1.2em;"></p>
+
+            <label style="font-size:0.75em; color:#888; text-transform:uppercase; letter-spacing:1px; display:block; margin-top:25px;">
+                How many times have you personally watched Brazil? (type the exact number)
+            </label>
+            <input type="text" id="watchCount" placeholder="Enter a number..."
+                   style="width:100%; padding:10px; background:#111; color:#ddd; border:2px solid #444; font-family:'Courier Prime',monospace; font-size:0.85em; margin-top:6px;"
+                   oninput="validateWatchCount()">
+            <p id="watchCountMsg" style="color:#555; font-size:0.75em; margin-top:5px; min-height:1.2em;"></p>
+
+            <div class="confirm-buttons">
+                <button class="btn-form btn-cancel" onclick="goToStep(2)">BACK</button>
+                <button class="btn-form btn-proceed" id="step3Next" onclick="validateStep3()">CONTINUE</button>
+            </div>
+        </div>
+
+        <!-- STEP 4: Terms and conditions -->
+        <div class="step-panel" id="step4">
+            <h3>Step 4: Terms & Conditions</h3>
+            <div class="step-subtitle">You must scroll to the bottom and agree to all terms to proceed</div>
+
+            <div class="terms-box" id="termsBox" onscroll="checkTermsScroll()">
+MINISTRY OF INFORMATION — ENTERTAINMENT REWATCH BUREAU
+TERMS AND CONDITIONS FOR GROUP MOVIE REWATCH REQUEST
+FORM 27B/6 — APPENDIX T (TERMS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SECTION 1: DEFINITIONS
+1.1 "The Film" refers to Brazil (1985), directed by Terry Gilliam, running time 142 minutes, which felt like approximately 9 hours.
+1.2 "The Applicant" refers to Jessy, hereafter also known as "The Dreamer," "Duct Whisperer," or "Her."
+1.3 "Derek, Chelsea, and Robbie" refers to the remaining friends who sat through The Film on November 1, 2015 and have not recovered.
+1.4 "The Incident" refers to the original screening of The Film, after which The Applicant declared "THAT WAS INCREDIBLE" and Derek, Chelsea, and Robbie declared "Please never again."
+1.5 "Ducts" refers to the omnipresent tubing in The Film that The Applicant insists is "a metaphor for society" but which Derek, Chelsea, and Robbie maintains is just "a lot of tubes."
+
+SECTION 2: APPLICANT OBLIGATIONS
+2.1 The Applicant agrees that upon denial of this request, she will not bring up Brazil for a minimum of fourteen (14) calendar days.
+2.2 The Applicant shall not refer to any cylindrical object as "just like in Brazil."
+2.3 The Applicant shall not gift copies of The Film for any holiday, birthday, or "just because."
+2.4 The Applicant acknowledges that showing the trailer "to remind everyone how good it is" constitutes a violation of Section 2.1.
+2.5 The Applicant shall not create PowerPoint presentations, Google Slides, Keynotes, or cave paintings advocating for a rewatch.
+2.6 The Applicant agrees that Brazil t-shirts, while protected under free expression, are "a lot."
+
+SECTION 3: GROUP RIGHTS
+3.1 Derek, Chelsea, and Robbie retains the right to deny any and all rewatch requests in perpetuity.
+3.2 Derek, Chelsea, and Robbie may invoke the "Literally Anything Else" clause at any time, which permits the screening of any other film, including but not limited to: the Bee Movie, Cars 2, any direct-to-DVD sequel, or four hours of screensaver.
+3.3 Derek, Chelsea, and Robbie reserves the right to pretend they "don't remember" Brazil.
+3.4 If The Applicant begins describing a scene from Brazil, any member of Derek, Chelsea, and Robbie may say "oh no" and the description must cease immediately.
+3.5 Derek, Chelsea, and Robbie acknowledges that The Applicant's love for Brazil, while baffling, comes from a sincere place.
+
+SECTION 4: CONDITIONAL REWATCH PROVISIONS
+4.1 A rewatch MAY be authorized if and only if:
+    (a) All members of Derek, Chelsea, and Robbie independently and without coercion express interest;
+    (b) A licensed therapist confirms Derek, Chelsea, and Robbie is emotionally ready;
+    (c) Snacks are provided at The Applicant's expense;
+    (d) The Applicant agrees not to narrate the film;
+    (e) The Applicant agrees not to look at Derek, Chelsea, and Robbie to "see their reactions";
+    (f) The Applicant agrees not to say "wait, this is the best part" more than once per hour.
+4.2 These conditions have never been met and, statistically, may never be.
+
+SECTION 5: LIMITATION OF LIABILITY
+5.1 The Ministry of Information is not responsible for any emotional distress caused by re-engagement with The Film.
+5.2 Any nightmares involving ducts, Robert De Niro in a plumber outfit, or Jonathan Pryce flying with wings are the sole liability of The Applicant.
+5.3 The Ministry reminds all parties: "We're all in it together" is a quote from the film, not a binding agreement.
+
+SECTION 6: FINAL PROVISIONS
+6.1 This document was produced in triplicate. All three copies say the same thing: no.
+6.2 Appeals may be filed using Form 27B/6-APPEAL, available at the Ministry between the hours of 2:00 AM and 2:05 AM on the third Wednesday of months containing the letter "Q."
+6.3 Jessy, we love you. But no.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END OF TERMS. YOU MUST AGREE TO PROCEED.
+            </div>
+
+            <div id="termsCheckboxes" class="btn-disabled">
+                <div class="checkbox-row" onclick="toggleCheck(this)">
+                    <input type="checkbox" class="term-check"> I have read and understood the above terms (all of them, even Section 4.1(e))
+                </div>
+                <div class="checkbox-row" onclick="toggleCheck(this)">
+                    <input type="checkbox" class="term-check"> I acknowledge that "the ducts are a metaphor" is my personal opinion, not an objective fact
+                </div>
+                <div class="checkbox-row" onclick="toggleCheck(this)">
+                    <input type="checkbox" class="term-check"> I accept that the answer will probably still be no
+                </div>
+                <div class="checkbox-row" onclick="toggleCheck(this)">
+                    <input type="checkbox" class="term-check"> I confirm I am filing this application of my own free will and not under the influence of Terry Gilliam
+                </div>
+            </div>
+
+            <p id="termsScrollMsg" style="color:var(--brass); text-align:center; font-size:0.8em; margin-top:10px;">↓ You must scroll to the bottom of the terms to unlock the checkboxes ↓</p>
+
+            <div class="confirm-buttons">
+                <button class="btn-form btn-cancel" onclick="goToStep(3)">BACK</button>
+                <button class="btn-form btn-proceed btn-disabled" id="step4Next" onclick="validateStep4()">CONTINUE</button>
+            </div>
+        </div>
+
+        <!-- STEP 5: Submit button that evades -->
+        <div class="step-panel" id="step5">
+            <h3>Step 5: Final Submission</h3>
+            <div class="step-subtitle">Click the button to submit your application. It's that easy. Probably.</div>
+
+            <div class="form-notice">
+                Your application is ready for submission. Simply click the SUBMIT button below. The Ministry thanks you for your patience and reminds you that persistence is not a substitute for taste.
+            </div>
+
+            <div class="submit-zone" id="submitZone">
+                <button class="btn-submit-final" id="submitBtn"
+                        onmouseenter="evadeButton(event)"
+                        onclick="catchSubmit()">
+                    SUBMIT APPLICATION
+                </button>
+            </div>
+            <p id="evadeMsg" style="text-align:center; color:#555; font-size:0.8em; margin-top:10px; min-height: 1.2em;"></p>
+            <p id="evadeCount" style="text-align:center; color:#444; font-size:0.7em; min-height: 1em;"></p>
+
+            <div class="confirm-buttons">
+                <button class="btn-form btn-cancel" onclick="goToStep(4)">BACK</button>
+            </div>
+        </div>
+
+        <!-- STEP 6: Processing (loading bar that misbehaves) -->
+        <div class="step-panel" id="step6">
+            <h3>Step 6: Processing Application...</h3>
+            <div class="step-subtitle">Please do not close this window. The Ministry is reviewing your case.</div>
+
+            <div class="loading-container">
+                <div class="loading-bar-track">
+                    <div class="loading-bar-fill" id="loadingFill"></div>
+                </div>
+            </div>
+            <p class="loading-text" id="loadingText">Initializing bureaucratic protocols...</p>
+            <p style="text-align:center; color:#444; font-size:0.7em; margin-top:15px;" id="loadingSubtext"></p>
+        </div>
+
+        <!-- STEP 7: Result -->
+        <div class="step-panel" id="step7">
+            <div class="denial-result" id="denialResult"></div>
+        </div>
+
+    </div><!-- /application-section -->
+
+    <div class="fine-print">
+        <p>This portal is maintained by the Ministry of Information (Retrieval Division), Department of Works.</p>
+        <p>No Form 27B/Stroke 6 was filed in the making of this website.</p>
+        <p>Jessy, if you're reading this: we love you. The answer is still no.</p>
+        <p style="margin-top: 8px;">© Department of Works, <span id="currentYear"></span>. All ducts reserved.</p>
+    </div>
+
+</div>
+
+<script>
+// ==================== TIMER ====================
+const BRAZIL_DATE = new Date('2015-11-01T00:00:00');
+
+function updateTimer() {
+    const now = new Date();
+    const diff = now - BRAZIL_DATE;
+    const totalSecs = Math.floor(diff / 1000);
+    const totalDays = Math.floor(totalSecs / 86400);
+    const years = Math.floor(totalDays / 365.25);
+    const remDays = Math.floor(totalDays - years * 365.25);
+    document.getElementById('years').textContent = years;
+    document.getElementById('days').textContent = remDays;
+    document.getElementById('hours').textContent = Math.floor(totalSecs / 3600) % 24;
+    document.getElementById('seconds').textContent = totalSecs % 60;
+}
+
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// ==================== STEP MANAGEMENT ====================
+let currentStep = 1;
+let captchaAttempts = 0;
+let evadeAttempts = 0;
+let evadeDisabled = false;
+
+function goToStep(n) {
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('step' + n).classList.add('active');
+
+    // Update progress dots
+    document.querySelectorAll('.progress-step').forEach(s => {
+        const sn = parseInt(s.dataset.step);
+        s.classList.remove('active', 'done');
+        if (sn < n) s.classList.add('done');
+        if (sn === n) s.classList.add('active');
+    });
+
+    currentStep = n;
+
+    // Scroll to application section
+    document.querySelector('.application-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==================== STEP 1: CAPTCHA ====================
+const captchaItems = [
+    { emoji: '🔧', label: 'wrench', isDuct: false },
+    { emoji: '⚙️', label: 'gear', isDuct: false },
+    { emoji: '🪠', label: 'plunger', isDuct: false },
+    { emoji: '🚿', label: 'showerhead', isDuct: false },
+    { emoji: '📦', label: 'box', isDuct: false },
+    { emoji: '🔩', label: 'bolt', isDuct: false },
+    { emoji: '🧱', label: 'brick', isDuct: false },
+    { emoji: '🪣', label: 'bucket', isDuct: false },
+    { emoji: '🫧', label: 'bubbles', isDuct: false },
+    { emoji: '🧲', label: 'magnet', isDuct: false },
+    { emoji: '🔌', label: 'plug', isDuct: false },
+    { emoji: '🪛', label: 'screwdriver', isDuct: false },
+];
+
+// They're ALL trick answers — none are actually ducts
+function buildCaptcha() {
+    const grid = document.getElementById('captchaGrid');
+    grid.innerHTML = '';
+    const shuffled = [...captchaItems].sort(() => Math.random() - 0.5).slice(0, 9);
+    shuffled.forEach((item, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'captcha-cell';
+        cell.textContent = item.emoji;
+        cell.dataset.index = i;
+        cell.onclick = () => cell.classList.toggle('selected');
+        grid.appendChild(cell);
+    });
+}
+
+buildCaptcha();
+
+function verifyCaptcha() {
+    captchaAttempts++;
+    const selected = document.querySelectorAll('.captcha-cell.selected');
+    const errEl = document.getElementById('captchaError');
+    const attEl = document.getElementById('captchaAttempts');
+
+    const wrongMsgs = [
+        "INCORRECT. Those were PIPES, not ducts. A duct is a passage for air. Try again.",
+        "WRONG. That was a plumbing fixture. The Ministry expected better.",
+        "FAILED. Are you sure you've seen Brazil? Ducts look nothing like that.",
+        "DENIED. Trick question — none of these are ducts. But you should have known that.",
+        "STILL WRONG. The Ministry is beginning to question your commitment.",
+    ];
+
+    if (captchaAttempts <= 4) {
+        // Always wrong for the first few tries
+        selected.forEach(c => { c.classList.add('wrong'); setTimeout(() => c.classList.remove('wrong', 'selected'), 500); });
+        errEl.textContent = wrongMsgs[Math.min(captchaAttempts - 1, wrongMsgs.length - 1)];
+        attEl.textContent = `Attempt ${captchaAttempts} of ??? — The Ministry does not disclose how many attempts are allowed.`;
+        if (captchaAttempts >= 3) {
+            buildCaptcha(); // rebuild with different items
+        }
+    } else {
+        // After enough suffering, let them through
+        errEl.style.color = '#4a8a4a';
+        errEl.textContent = "...Fine. Close enough. The Ministry will allow it. (None of them were ducts.)";
+        attEl.textContent = '';
+        setTimeout(() => goToStep(2), 1200);
+    }
+}
+
+// ==================== STEP 2: REASON ====================
+function validateStep2() {
+    const r1 = document.getElementById('reasonSelect').value;
+    const r2 = document.getElementById('reasonSelect2').value;
+
+    if (!r1) {
+        showPopup("You must select a Primary Justification. The Ministry does not accept blank forms. Have you learned nothing from Brazil?");
+        return;
+    }
+    if (!r2) {
+        showPopup("Secondary Justification is MANDATORY. The Ministry requires redundant justification. This is by design.");
+        return;
+    }
+    if (r1 === 'other') {
+        showPopup("Form 27B/6-ADDENDUM-J is currently out of stock. It was last printed in 1987. Please select a different option.");
+        document.getElementById('reasonSelect').value = '';
+        return;
+    }
+
+    goToStep(3);
+}
+
+// ==================== STEP 3: SLIDER + WATCH COUNT ====================
+function updateSlider() {
+    const val = document.getElementById('enthusiasmSlider').value;
+    const display = (val / 100).toFixed(2);
+    document.getElementById('sliderValue').textContent = display;
+
+    const hint = document.getElementById('sliderHint');
+    const numVal = parseFloat(display);
+
+    if (numVal >= 7.00 && numVal <= 7.01) {
+        hint.textContent = "Acceptable range. The Ministry is mildly impressed.";
+        hint.style.color = '#4a8a4a';
+    } else if (numVal >= 6.90 && numVal < 7.00) {
+        hint.textContent = "Almost... a little higher...";
+        hint.style.color = '#c0a050';
+    } else if (numVal > 7.01 && numVal <= 7.10) {
+        hint.textContent = "Too much! Dial it back!";
+        hint.style.color = '#cc7733';
+    } else if (numVal > 9.5) {
+        hint.textContent = "Calm down, Jessy.";
+        hint.style.color = '#cc3333';
+    } else if (numVal < 1) {
+        hint.textContent = "If you're not even enthusiastic, why are you here?";
+        hint.style.color = '#666';
+    } else {
+        hint.textContent = "Required range: 7.00 \u2014 7.01. Keep trying.";
+        hint.style.color = '#666';
+    }
+}
+
+let watchCountValid = false;
+
+function validateWatchCount() {
+    const input = document.getElementById('watchCount');
+    const msg = document.getElementById('watchCountMsg');
+    const val = input.value.trim();
+
+    if (!val) { msg.textContent = ''; watchCountValid = false; return; }
+
+    const num = parseInt(val);
+    if (isNaN(num)) {
+        msg.textContent = 'Please enter a number. The Ministry does not accept emotions as integers.';
+        msg.style.color = '#cc3333';
+        watchCountValid = false;
+    } else if (num === 0) {
+        msg.textContent = 'Then why are you filing this application?';
+        msg.style.color = '#cc3333';
+        watchCountValid = false;
+    } else if (num === 1) {
+        msg.textContent = 'Only once? The Ministry questions your qualifications to request a rewatch.';
+        msg.style.color = '#cc7733';
+        watchCountValid = true;
+    } else if (num >= 2 && num <= 5) {
+        msg.textContent = 'Noted. You are within acceptable fandom parameters.';
+        msg.style.color = '#4a8a4a';
+        watchCountValid = true;
+    } else if (num >= 6 && num <= 20) {
+        msg.textContent = 'The Ministry is concerned about you but will allow this.';
+        msg.style.color = '#c0a050';
+        watchCountValid = true;
+    } else if (num >= 21 && num <= 100) {
+        msg.textContent = 'This is not normal behavior and you know it.';
+        msg.style.color = '#cc7733';
+        watchCountValid = true;
+    } else if (num > 100) {
+        msg.textContent = 'Jessy, is that you? The Ministry has flagged your account.';
+        msg.style.color = '#cc3333';
+        watchCountValid = true;
+    } else {
+        msg.textContent = 'Invalid entry. Time travel viewings are not counted.';
+        msg.style.color = '#cc3333';
+        watchCountValid = false;
+    }
+}
+
+function validateStep3() {
+    const slider = parseFloat((document.getElementById('enthusiasmSlider').value / 100).toFixed(2));
+    const watchVal = document.getElementById('watchCount').value.trim();
+
+    if (slider < 7.00 || slider > 7.01) {
+        showPopup("Your enthusiasm level (" + slider.toFixed(2) + ") is outside the acceptable range of 7.00\u20147.01. The Ministry does not accept applicants who are either too casual or too unhinged.");
+        return;
+    }
+    if (!watchVal || !watchCountValid) {
+        showPopup("You must declare your watch count. The Ministry maintains a database and WILL cross-reference.");
+        return;
+    }
+    goToStep(4);
+}
+
+// ==================== STEP 4: TERMS ====================
+let termsScrolled = false;
+
+function checkTermsScroll() {
+    const box = document.getElementById('termsBox');
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
+        termsScrolled = true;
+        document.getElementById('termsCheckboxes').classList.remove('btn-disabled');
+        document.getElementById('termsScrollMsg').textContent = 'Checkboxes unlocked. The Ministry is watching.';
+        document.getElementById('termsScrollMsg').style.color = '#4a8a4a';
+    }
+}
+
+function toggleCheck(row) {
+    if (!termsScrolled) return;
+    const cb = row.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    updateStep4Button();
+}
+
+function updateStep4Button() {
+    const checks = document.querySelectorAll('.term-check');
+    const allChecked = [...checks].every(c => c.checked);
+    const btn = document.getElementById('step4Next');
+    if (allChecked) {
+        btn.classList.remove('btn-disabled');
+    } else {
+        btn.classList.add('btn-disabled');
+    }
+}
+
+function validateStep4() {
+    const checks = document.querySelectorAll('.term-check');
+    if (![...checks].every(c => c.checked)) {
+        showPopup("All boxes must be checked. The Ministry does not do partial agreements.");
+        return;
+    }
+    goToStep(5);
+}
+
+// ==================== STEP 5: EVADING BUTTON ====================
+const evadeMsgs = [
+    "",
+    "The button seems to have moved. How odd.",
+    "It moved again. This is a known feature, not a bug.",
+    "The Ministry's UI is functioning as intended.",
+    "You're persistent. Jessy would be proud.",
+    "Almost had it that time.",
+    "The button is exercising its right to free movement.",
+    "Have you considered that the button doesn't want to be clicked?",
+    "This is actually a metaphor for bureaucracy. Like the ducts.",
+    "The button will hold still eventually. Probably.",
+    "Okay fine, the button will cooperate now. Maybe.",
+];
+
+function evadeButton(e) {
+    if (evadeDisabled) return;
+
+    evadeAttempts++;
+    const btn = document.getElementById('submitBtn');
+    const zone = document.getElementById('submitZone');
+    const rect = zone.getBoundingClientRect();
+
+    if (evadeAttempts >= 10) {
+        // stop evading
+        evadeDisabled = true;
+        btn.classList.remove('evading');
+        btn.style.position = '';
+        btn.style.left = '';
+        btn.style.top = '';
+        document.getElementById('evadeMsg').textContent = "The button has been subdued. You may now click it.";
+        document.getElementById('evadeCount').textContent = '';
+        return;
+    }
+
+    btn.classList.add('evading');
+
+    const maxX = rect.width - 250;
+    const maxY = 120;
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+
+    document.getElementById('evadeMsg').textContent = evadeMsgs[Math.min(evadeAttempts, evadeMsgs.length - 1)];
+    document.getElementById('evadeCount').textContent = 'Evasion attempts: ' + evadeAttempts;
+}
+
+function catchSubmit() {
+    if (!evadeDisabled && evadeAttempts < 10) return;
+    goToStep(6);
+    startProcessing();
+}
+
+// ==================== STEP 6: PROCESSING ====================
+function startProcessing() {
+    const fill = document.getElementById('loadingFill');
+    const text = document.getElementById('loadingText');
+    const sub = document.getElementById('loadingSubtext');
+
+    const stages = [
+        { pct: 8, msg: "Initializing bureaucratic protocols...", sub: "" },
+        { pct: 15, msg: "Contacting Department of Works...", sub: "Please hold." },
+        { pct: 22, msg: "Cross-referencing with Central Services...", sub: "Your call is important to us." },
+        { pct: 30, msg: "Verifying Form 27B/6 compliance...", sub: "" },
+        { pct: 25, msg: "Wait — recalculating...", sub: "The progress bar went backwards. This is normal." },
+        { pct: 35, msg: "Consulting the Minister of Information...", sub: "He is on lunch." },
+        { pct: 42, msg: "Checking interdepartmental duct registry...", sub: "" },
+        { pct: 38, msg: "Error in Sector 7G. Re-routing...", sub: "The progress bar went backwards again. Still normal." },
+        { pct: 50, msg: "Halfway there. Theoretically.", sub: "Time is an illusion. Bureaucratic time doubly so." },
+        { pct: 55, msg: "Feeding application into pneumatic tube system...", sub: "*whoooosh*" },
+        { pct: 60, msg: "Application stuck in pneumatic tube...", sub: "Maintenance has been notified. (They have not.)" },
+        { pct: 53, msg: "Application fell out of tube. Re-inserting...", sub: "" },
+        { pct: 65, msg: "Analyzing applicant's duct-based worldview...", sub: "Results: concerning." },
+        { pct: 72, msg: "Running emotional impact assessment on Derek, Chelsea, and Robbie...", sub: "Prognosis: grim." },
+        { pct: 78, msg: "Computing probability of group enjoyment...", sub: "0.00003% and falling." },
+        { pct: 70, msg: "SYSTEM ALERT: Recursive bureaucracy detected...", sub: "This form requires another form. That form requires this form." },
+        { pct: 82, msg: "Override accepted. Proceeding...", sub: "Someone pulled the right lever." },
+        { pct: 88, msg: "Final review by the Assistant Undersecretary...", sub: "She's reading Section 4.1(e) very carefully." },
+        { pct: 94, msg: "Stamping in progress...", sub: "The stamp is being inked." },
+        { pct: 97, msg: "Almost done...", sub: "" },
+        { pct: 100, msg: "APPLICATION PROCESSED.", sub: "Rendering verdict..." },
+    ];
+
+    let i = 0;
+    function nextStage() {
+        if (i >= stages.length) {
+            setTimeout(() => goToStep(7), 800);
+            setTimeout(showResult, 1000);
+            return;
+        }
+        const s = stages[i];
+        fill.style.width = s.pct + '%';
+        text.textContent = s.msg;
+        sub.textContent = s.sub;
+        i++;
+
+        const delay = 600 + Math.random() * 900;
+        setTimeout(nextStage, delay);
+    }
+
+    setTimeout(nextStage, 500);
+}
+
+// ==================== STEP 7: RESULT ====================
+function showResult() {
+    const container = document.getElementById('denialResult');
+    container.innerHTML = `
+        <div class="big-stamp">DENIED</div>
+        <p style="font-size:1.1em; color:#ccc; margin-top:15px;">Your application for a group rewatch of <strong>Brazil</strong> (1985) has been <strong style="color:#cc3333">DENIED</strong> by the Ministry of Information.</p>
+        <p style="margin-top:15px;">The review committee (i.e., everyone who is not you) has determined that the collective emotional wellbeing of Derek, Chelsea, and Robbie supersedes one person's very intense feelings about a Terry Gilliam film.</p>
+        <p style="margin-top:10px; color:#666;">The committee noted, however, that your persistence is "honestly kind of impressive" and "a little bit scary."</p>
+        <div class="ref-number" style="margin-top:25px;">
+            Reference No: MOI-27B/6-${Date.now().toString(36).toUpperCase()}<br>
+            <span style="font-size:0.75em; color:#666;">Keep this number for your records. You will need it when you inevitably appeal.</span>
+        </div>
+        <p style="margin-top:20px; color:#555; font-size:0.85em;">
+            You may re-apply in approximately <strong style="color:#ff4444;">40 years</strong> (revised estimate).
+        </p>
+        <p style="margin-top:5px; color:#444; font-size:0.8em; font-style:italic;">
+            "We're all in it together." — No, Jessy. We are not.
+        </p>
+        <button class="try-again-btn" onclick="resetApplication()">FILE ANOTHER APPLICATION (NOT RECOMMENDED)</button>
+    `;
+}
+
+function resetApplication() {
+    captchaAttempts = 0;
+    evadeAttempts = 0;
+    evadeDisabled = false;
+    termsScrolled = false;
+    watchCountValid = false;
+
+    // Reset form elements
+    document.getElementById('reasonSelect').value = '';
+    document.getElementById('reasonSelect2').value = '';
+    document.getElementById('enthusiasmSlider').value = 500;
+    document.getElementById('sliderValue').textContent = '5.00';
+    document.getElementById('sliderHint').textContent = '';
+    document.getElementById('watchCount').value = '';
+    document.getElementById('watchCountMsg').textContent = '';
+    document.getElementById('captchaError').textContent = '';
+    document.getElementById('captchaAttempts').textContent = '';
+    document.querySelectorAll('.term-check').forEach(c => c.checked = false);
+    document.getElementById('termsCheckboxes').classList.add('btn-disabled');
+    document.getElementById('step4Next').classList.add('btn-disabled');
+    document.getElementById('termsScrollMsg').textContent = '\u2193 You must scroll to the bottom of the terms to unlock the checkboxes \u2193';
+    document.getElementById('termsScrollMsg').style.color = '#c0a050';
+    document.getElementById('termsBox').scrollTop = 0;
+    document.getElementById('loadingFill').style.width = '0%';
+    document.getElementById('evadeMsg').textContent = '';
+    document.getElementById('evadeCount').textContent = '';
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.remove('evading');
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+
+    buildCaptcha();
+    goToStep(1);
+}
+
+// ==================== POPUP ====================
+function showPopup(msg) {
+    document.getElementById('errorMsg').textContent = msg;
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('errorPopup').style.display = 'block';
+}
+
+function closePopup() {
+    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('errorPopup').style.display = 'none';
+}
+
+// Init slider display
+updateSlider();
+</script>
+
+</body>
+</html>
